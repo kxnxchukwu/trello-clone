@@ -116,3 +116,35 @@ export const DragPreviewWrapper = styled.div.attrs<DragPreviewWrapperProps>(
     },
   })
 )<DragPreviewWrapperProps>``;
+
+export const BoardMessage = styled.div`
+  color: #fff;
+  font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+`;
+
+export const RetryButton = styled.button`
+  background-color: #fff;
+  border: none;
+  border-radius: 3px;
+  color: #172b4d;
+  cursor: pointer;
+  padding: 6px 12px;
+`;
+
+interface SaveStatusBadgeProps {
+  isError?: boolean;
+}
+
+export const SaveStatusBadge = styled.div<SaveStatusBadgeProps>`
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  padding: 6px 12px;
+  border-radius: 3px;
+  font-size: 0.85rem;
+  color: #fff;
+  background-color: ${(props) => (props.isError ? "#c9372c" : "#00000040")};
+`;
