@@ -1,15 +1,15 @@
 import express, { NextFunction, Request, Response } from "express";
-import path from "path";
-import { isBoard, toBoard } from "./board";
+import path from "node:path";
+import { isBoard, toBoard } from "./board.js";
 import {
-  BoardStorage,
+  type BoardStorage,
   createFileStorage,
   createPostgresStorage,
-} from "./storage";
+} from "./storage.js";
 
 const PORT = Number(process.env.PORT) || 3001;
-const BUILD_DIR = path.resolve(__dirname, "../../build");
-const DATA_FILE = path.resolve(__dirname, "../data/board.json");
+const BUILD_DIR = path.resolve(import.meta.dirname, "../../build");
+const DATA_FILE = path.resolve(import.meta.dirname, "../data/board.json");
 
 const createStorage = async (): Promise<BoardStorage> => {
   const databaseUrl = process.env.DATABASE_URL;
@@ -31,39 +31,32 @@ const main = async () => {
 
   app.use(express.json({ limit: "1mb" }));
 
-  app.get("/api/board", async (_req, res, next) => {
-    try {
-      const board = await storage.load();
-      if (!board) {
-        res.status(204).end();
-        return;
-      }
-      res.json(board);
-    } catch (error) {
-      next(error);
+  // Express 5 passes errors from these async handlers to the error handler.
+  app.get("/api/board", async (_req, res) => {
+    const board = await storage.load();
+    if (!board) {
+      res.status(204).end();
+      return;
     }
+    res.json(board);
   });
 
-  app.put("/api/board", async (req, res, next) => {
-    try {
-      if (!isBoard(req.body)) {
-        res.status(400).json({ error: "Body must be a board: { lists: [...] }" });
-        return;
-      }
-      await storage.save(toBoard(req.body));
-      res.status(204).end();
-    } catch (error) {
-      next(error);
+  app.put("/api/board", async (req, res) => {
+    if (!isBoard(req.body)) {
+      res.status(400).json({ error: "Body must be a board: { lists: [...] }" });
+      return;
     }
+    await storage.save(toBoard(req.body));
+    res.status(204).end();
+  });
+
+  app.use("/api", (_req, res) => {
+    res.status(404).json({ error: "Not found" });
   });
 
   // In production the same server hosts the built React app.
   app.use(express.static(BUILD_DIR));
-  app.get("*", (req, res, next) => {
-    if (req.path.startsWith("/api/")) {
-      next();
-      return;
-    }
+  app.get("/{*path}", (_req, res, next) => {
     res.sendFile(path.join(BUILD_DIR, "index.html"), (error) => {
       if (error) {
         next();
@@ -71,10 +64,22 @@ const main = async () => {
     });
   });
 
-  app.use((error: Error, _req: Request, res: Response, _next: NextFunction) => {
-    console.error(error);
-    res.status(500).json({ error: "Something went wrong" });
-  });
+  app.use(
+    (
+      error: Error & { status?: number },
+      _req: Request,
+      res: Response,
+      _next: NextFunction
+    ) => {
+      // Errors such as malformed JSON carry their own 4xx status.
+      if (error.status && error.status < 500) {
+        res.status(error.status).json({ error: error.message });
+        return;
+      }
+      console.error(error);
+      res.status(500).json({ error: "Something went wrong" });
+    }
+  );
 
   app.listen(PORT, () => {
     console.log(`Server listening on port ${PORT}`);

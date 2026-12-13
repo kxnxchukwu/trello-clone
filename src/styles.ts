@@ -11,13 +11,13 @@ export const AppContainer = styled.div`
 `;
 
 export interface DragPreviewContainerProps {
-  isHidden?: boolean;
-  isPreview?: boolean;
+  $isHidden?: boolean;
+  $isPreview?: boolean;
 }
 
 export const DragPreviewContainer = styled.div<DragPreviewContainerProps>`
-  opacity: ${(props) => (props.isHidden ? 0 : 1)};
-  transform: ${(props) => (props.isPreview ? "rotate(5deg)" : undefined)};
+  opacity: ${(props) => (props.$isHidden ? 0 : 1)};
+  transform: ${(props) => (props.$isPreview ? "rotate(5deg)" : undefined)};
 `;
 
 export const ColumnContainer = styled(DragPreviewContainer)`
@@ -46,14 +46,14 @@ export const CardContainer = styled(DragPreviewContainer)`
 `;
 
 export interface AddItemButtonProps {
-  dark?: boolean;
+  $dark?: boolean;
 }
 
 export const AddItemButton = styled.button<AddItemButtonProps>`
   background-color: #ffffff3d;
   border-radius: 3px;
   border: none;
-  color: ${(props) => (props.dark ? "#000" : "#fff")};
+  color: ${(props) => (props.$dark ? "#000" : "#fff")};
   cursor: pointer;
   max-width: 300px;
   padding: 10px 12px;
@@ -103,19 +103,19 @@ export const CustomDragLayerContainer = styled.div`
 `;
 
 type DragPreviewWrapperProps = {
-  position: {
+  $position: {
     x: number;
     y: number;
   };
 };
 
 export const DragPreviewWrapper = styled.div.attrs<DragPreviewWrapperProps>(
-  ({ position: { x, y } }) => ({
+  ({ $position: { x, y } }) => ({
     style: {
       transform: `translate(${x}px, ${y}px)`,
     },
   })
-)<DragPreviewWrapperProps>``;
+)``;
 
 export const BoardMessage = styled.div`
   color: #fff;
@@ -135,7 +135,7 @@ export const RetryButton = styled.button`
 `;
 
 interface SaveStatusBadgeProps {
-  isError?: boolean;
+  $isError?: boolean;
 }
 
 export const SaveStatusBadge = styled.div<SaveStatusBadgeProps>`
@@ -146,5 +146,5 @@ export const SaveStatusBadge = styled.div<SaveStatusBadgeProps>`
   border-radius: 3px;
   font-size: 0.85rem;
   color: #fff;
-  background-color: ${(props) => (props.isError ? "#c9372c" : "#00000040")};
+  background-color: ${(props) => (props.$isError ? "#c9372c" : "#00000040")};
 `;

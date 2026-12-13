@@ -50,7 +50,7 @@ export const App = () => {
         onAdd={(text) => dispatch(addList(text))}
       />
       {saveStatus !== "idle" && (
-        <SaveStatusBadge role="status" isError={saveStatus === "error"}>
+        <SaveStatusBadge role="status" $isError={saveStatus === "error"}>
           {saveStatusText[saveStatus]}
         </SaveStatusBadge>
       )}

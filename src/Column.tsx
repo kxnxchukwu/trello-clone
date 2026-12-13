@@ -50,8 +50,8 @@ export const Column = ({ columnTitle, id, isPreview }: ColumnProps) => {
   return (
     <ColumnContainer
       ref={ref}
-      isPreview={isPreview}
-      isHidden={isHidden(draggedItem, "COLUMN", id, isPreview)}
+      $isPreview={isPreview}
+      $isHidden={isHidden(draggedItem, "COLUMN", id, isPreview)}
     >
       <ColumnTitle>{columnTitle}</ColumnTitle>
       {tasks.map((task) => (
@@ -66,7 +66,7 @@ export const Column = ({ columnTitle, id, isPreview }: ColumnProps) => {
       <AddNewItem
         toggleButtonText="+ Add Another Item"
         onAdd={(text) => dispatch(addTask(text, id))}
-        dark
+        $dark
       />
     </ColumnContainer>
   );

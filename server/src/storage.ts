@@ -1,7 +1,7 @@
-import { promises as fs } from "fs";
-import path from "path";
-import { Pool } from "pg";
-import { Board } from "./board";
+import { promises as fs } from "node:fs";
+import path from "node:path";
+import pg from "pg";
+import type { Board } from "./board.js";
 
 export interface BoardStorage {
   /** Returns the saved board, or null when nothing has been saved yet. */
@@ -15,7 +15,7 @@ const BOARD_ID = "default";
 export const createPostgresStorage = async (
   connectionString: string
 ): Promise<BoardStorage> => {
-  const pool = new Pool({
+  const pool = new pg.Pool({
     connectionString,
     // Neon requires TLS; local databases usually don't support it.
     ssl: /localhost|127\.0\.0\.1/.test(connectionString)

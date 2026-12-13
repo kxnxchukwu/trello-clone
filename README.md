@@ -1,46 +1,104 @@
-# Getting Started with Create React App
+# Trello Clone
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A Kanban board built with React 19, TypeScript, react-dnd and
+styled-components. Create lists and cards, and drag both to reorder them.
+The board saves itself automatically to Postgres.
 
-## Available Scripts
+## How it fits together
 
-In the project directory, you can run:
+```
+index.html, src/   React app (Vite)
+server/src/        Express API in TypeScript
+```
 
-### `npm start`
+- The React app loads the board from `GET /api/board` when it starts, and
+  saves it with `PUT /api/board` shortly after each change.
+- The server stores the whole board as one JSONB row in Postgres. In
+  production that database is [Neon](https://neon.com); without a
+  `DATABASE_URL` in development, the board goes to `server/data/board.json`
+  instead.
+- In production one Express server hosts both the API and the built app,
+  so a single Heroku dyno runs everything.
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+## Local development
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+You need Node 22.
 
-### `npm test`
+```bash
+npm install
+```
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+```bash
+npm run dev
+```
 
-### `npm run build`
+This starts Vite on http://localhost:3000 and the API on port 3001. Vite
+forwards `/api` requests to the API. The board is saved in
+`server/data/board.json`, which git ignores.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+To use Postgres locally (your Neon database, say), copy `.env.example` to
+`.env` and set `DATABASE_URL`. `npm run dev` loads it.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Runs the app and the API with live reload |
+| `npm test` | Runs the tests with Vitest in watch mode |
+| `npm run build` | Type-checks and builds the app into `build/` and the server into `server/dist/` |
+| `npm start` | Runs the built server, as Heroku does |
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+## Deploying to Heroku with Neon
 
-### `npm run eject`
+### 1. Create the database on Neon
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
+1. Sign up at [neon.com](https://neon.com) and create a project. The free
+   plan is plenty for this app.
+2. Copy the connection string from the project dashboard. It looks like
+   `postgresql://user:password@ep-....neon.tech/neondb?sslmode=require`.
 
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+The server creates its table on first start, so there's nothing else to
+set up. Neon pauses the database after 5 minutes without requests and wakes
+it on the next one, so the first load after a quiet spell is slightly slower.
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
+### 2. Create the Heroku app
 
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
+With the [Heroku CLI](https://devcenter.heroku.com/articles/heroku-cli)
+installed and logged in:
 
-## Learn More
+```bash
+heroku create your-app-name
+```
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+```bash
+heroku config:set DATABASE_URL='postgresql://user:password@ep-....neon.tech/neondb?sslmode=require'
+```
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+Keep the quotes: the connection string contains characters the shell
+would otherwise interpret.
+
+### 3. Deploy
+
+```bash
+git push heroku main
+```
+
+To deploy a different branch, push it to Heroku's `main`:
+
+```bash
+git push heroku feat/neon-heroku-persistence:main
+```
+
+Heroku installs dependencies, runs `npm run build`, then starts the
+`web` process from the `Procfile`. Open the app with:
+
+```bash
+heroku open
+```
+
+If something goes wrong, the server logs say why:
+
+```bash
+heroku logs --tail
+```
+
+In production the server refuses to start without `DATABASE_URL`, because
+Heroku wipes the dyno's disk on every restart and a file would lose data.
