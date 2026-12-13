@@ -10,7 +10,7 @@ export interface AddNewItemProps extends AddItemButtonProps {
 export const AddNewItem = ({
   onAdd,
   toggleButtonText,
-  dark,
+  $dark,
 }: AddNewItemProps) => {
   const [showForm, setShowForm] = useState(false);
 
@@ -27,7 +27,7 @@ export const AddNewItem = ({
   }
 
   return (
-    <AddItemButton dark={dark} onClick={() => setShowForm(true)}>
+    <AddItemButton $dark={$dark} onClick={() => setShowForm(true)}>
       {toggleButtonText}
     </AddItemButton>
   );

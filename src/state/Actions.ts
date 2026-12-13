@@ -1,6 +1,8 @@
 import { DragItem } from "../DragItem";
+import { List } from "./AppStateContext";
 
 export type Action =
+  | { type: "LOAD_LISTS"; payload: List[] }
   | { type: "ADD_LIST"; payload: string }
   | { type: "ADD_TASK"; payload: { text: string; listId: string } }
   | {
@@ -60,4 +62,9 @@ export const moveTask = (
     sourceColumnId,
     targetColumnId,
   },
+});
+
+export const loadLists = (lists: List[]): Action => ({
+  type: "LOAD_LISTS",
+  payload: lists,
 });

@@ -8,6 +8,10 @@ export const AppStateReducer = (
   action: Action
 ): AppState | void => {
   switch (action.type) {
+    case "LOAD_LISTS": {
+      draft.lists = action.payload;
+      break;
+    }
     case "ADD_LIST": {
       draft.lists.push({
         id: nanoid(),

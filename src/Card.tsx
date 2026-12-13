@@ -48,8 +48,8 @@ export const Card = ({ cardText, id, columnId, isPreview }: CardProps) => {
   return (
     <CardContainer
       ref={ref}
-      isPreview={isPreview}
-      isHidden={isHidden(draggedItem, "CARD", id, isPreview)}
+      $isPreview={isPreview}
+      $isHidden={isHidden(draggedItem, "CARD", id, isPreview)}
     >
       {cardText}
     </CardContainer>
