@@ -30,11 +30,6 @@ export const ColumnContainer = styled(DragPreviewContainer)`
   flex-grow: 0;
 `;
 
-export const ColumnTitle = styled.div`
-  padding: 6px 16px 12px;
-  font-weight: bold;
-`;
-
 export const CardContainer = styled(DragPreviewContainer)`
   background-color: #fff;
   cursor: pointer;
@@ -147,4 +142,101 @@ export const SaveStatusBadge = styled.div<SaveStatusBadgeProps>`
   font-size: 0.85rem;
   color: #fff;
   background-color: ${(props) => (props.$isError ? "#c9372c" : "#00000040")};
+`;
+
+export const ColumnHeaderContainer = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px 8px 8px;
+`;
+
+export const ColumnTitleButton = styled.button`
+  flex: 1;
+  background: none;
+  border: none;
+  border-radius: 3px;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  font-weight: bold;
+  padding: 6px 8px;
+  text-align: left;
+  &:hover {
+    background-color: #091e4214;
+  }
+`;
+
+export const ColumnTitleInput = styled.input`
+  flex: 1;
+  border: 2px solid #388bff;
+  border-radius: 3px;
+  font: inherit;
+  font-weight: bold;
+  padding: 4px 6px;
+`;
+
+export const IconButton = styled.button`
+  background: none;
+  border: none;
+  border-radius: 3px;
+  color: #44546f;
+  cursor: pointer;
+  font-size: 1.2rem;
+  line-height: 1;
+  padding: 4px 8px;
+  &:hover {
+    background-color: #091e4224;
+  }
+`;
+
+export const CardDialogContainer = styled.dialog`
+  border: none;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px #091e4259;
+  color: #172b4d;
+  max-width: 95vw;
+  padding: 20px 24px;
+  width: 640px;
+  &::backdrop {
+    background-color: #091e427a;
+  }
+`;
+
+export const DialogHeader = styled.div`
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+`;
+
+export const CardTitleInput = styled.textarea`
+  flex: 1;
+  border: 2px solid transparent;
+  border-radius: 3px;
+  font: inherit;
+  font-size: 1.25rem;
+  font-weight: bold;
+  padding: 4px 6px;
+  resize: none;
+  &:focus {
+    border-color: #388bff;
+  }
+`;
+
+export const DialogFooter = styled.div`
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+`;
+
+export const DangerButton = styled.button`
+  background-color: #c9372c;
+  border: none;
+  border-radius: 3px;
+  color: #fff;
+  cursor: pointer;
+  padding: 6px 12px;
+  &:hover {
+    background-color: #ae2e24;
+  }
 `;

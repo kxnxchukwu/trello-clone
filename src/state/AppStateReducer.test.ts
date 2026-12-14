@@ -2,10 +2,14 @@ import { produce } from "immer";
 import {
   addList,
   addTask,
+  deleteList,
+  deleteTask,
   loadLists,
   moveList,
   moveTask,
+  renameList,
   setDraggedItem,
+  updateTask,
 } from "./Actions";
 import { Action } from "./Actions";
 import { AppState } from "./AppStateContext";
@@ -98,5 +102,43 @@ describe("AppStateReducer with missing items", () => {
     expect(reduce(state, moveTask("a", null, "todo", "gone"))).toEqual(state);
     expect(reduce(state, moveList("gone", "todo"))).toEqual(state);
     expect(reduce(state, addTask("x", "gone"))).toEqual(state);
+  });
+});
+
+describe("AppStateReducer editing", () => {
+  it("ignores blank new lists and cards", () => {
+    const state = makeState();
+    expect(reduce(state, addList("   "))).toEqual(state);
+    expect(reduce(state, addTask("  ", "todo"))).toEqual(state);
+  });
+
+  it("renames a list, trimming the name", () => {
+    const next = reduce(makeState(), renameList("done", "  Finished "));
+    expect(next.lists[1].text).toBe("Finished");
+  });
+
+  it("keeps the old name when renaming to blank", () => {
+    const next = reduce(makeState(), renameList("done", " "));
+    expect(next.lists[1].text).toBe("Done");
+  });
+
+  it("deletes a list with its cards", () => {
+    const next = reduce(makeState(), deleteList("todo"));
+    expect(next.lists.map((list) => list.id)).toEqual(["done", "empty"]);
+  });
+
+  it("updates a card's title in whichever list holds it", () => {
+    const next = reduce(makeState(), updateTask("c", { text: "New C" }));
+    expect(next.lists[1].tasks[0].text).toBe("New C");
+  });
+
+  it("keeps a card's title when updated to blank", () => {
+    const next = reduce(makeState(), updateTask("c", { text: "" }));
+    expect(next.lists[1].tasks[0].text).toBe("C");
+  });
+
+  it("deletes a card", () => {
+    const next = reduce(makeState(), deleteTask("a"));
+    expect(taskIds(next, "todo")).toEqual(["b"]);
   });
 });

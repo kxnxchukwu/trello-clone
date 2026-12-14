@@ -3,7 +3,8 @@ import { AddNewItem } from "./AddNewItem";
 import { Card } from "./Card";
 import { addTask, moveList, moveTask, setDraggedItem } from "./state/Actions";
 import { useAppState } from "./state/AppStateContext";
-import { ColumnContainer, ColumnTitle } from "./styles";
+import { ColumnContainer } from "./styles";
+import { ColumnHeader } from "./ColumnHeader";
 import { useItemDrag } from "./utils/useItemDrag";
 import { useDrop } from "react-dnd";
 import { useThrottledCallback } from "./utils/useThrottledCallback";
@@ -13,9 +14,15 @@ export interface ColumnProps {
   columnTitle: string;
   id: string;
   isPreview?: boolean;
+  onOpenTask?(taskId: string): void;
 }
 
-export const Column = ({ columnTitle, id, isPreview }: ColumnProps) => {
+export const Column = ({
+  columnTitle,
+  id,
+  isPreview,
+  onOpenTask,
+}: ColumnProps) => {
   const ref = useRef<HTMLDivElement>(null);
   const { draggedItem, getTasksByListId, dispatch } = useAppState();
   const tasks = getTasksByListId(id);
@@ -51,7 +58,12 @@ export const Column = ({ columnTitle, id, isPreview }: ColumnProps) => {
       $isPreview={isPreview}
       $isHidden={isHidden(draggedItem, "COLUMN", id, isPreview)}
     >
-      <ColumnTitle>{columnTitle}</ColumnTitle>
+      <ColumnHeader
+        id={id}
+        title={columnTitle}
+        taskCount={tasks.length}
+        isPreview={isPreview}
+      />
       {tasks.map((task) => (
         <Card
           cardText={task.text}
@@ -59,6 +71,7 @@ export const Column = ({ columnTitle, id, isPreview }: ColumnProps) => {
           id={task.id}
           columnId={id}
           isPreview={isPreview}
+          onOpen={onOpenTask}
         />
       ))}
       <AddNewItem

@@ -12,9 +12,16 @@ export interface CardProps {
   id: string;
   columnId: string;
   isPreview?: boolean;
+  onOpen?(taskId: string): void;
 }
 
-export const Card = ({ cardText, id, columnId, isPreview }: CardProps) => {
+export const Card = ({
+  cardText,
+  id,
+  columnId,
+  isPreview,
+  onOpen,
+}: CardProps) => {
   const { draggedItem, dispatch } = useAppState();
   const ref = useRef<HTMLDivElement>(null);
 
@@ -42,6 +49,16 @@ export const Card = ({ cardText, id, columnId, isPreview }: CardProps) => {
       ref={ref}
       $isPreview={isPreview}
       $isHidden={isHidden(draggedItem, "CARD", id, isPreview)}
+      role="button"
+      tabIndex={isPreview ? -1 : 0}
+      aria-label={`Open card ${cardText}`}
+      onClick={() => onOpen?.(id)}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          onOpen?.(id);
+        }
+      }}
     >
       {cardText}
     </CardContainer>
