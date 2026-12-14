@@ -4,10 +4,126 @@ export const AppContainer = styled.div`
   align-items: flex-start;
   background-color: #3179ba;
   display: flex;
+  flex: 1;
   flex-direction: row;
-  height: 100%;
+  min-height: 100%;
+  overflow-x: auto;
   padding: 20px;
   width: 100%;
+  /* Lists keep their width and the board scrolls sideways instead. */
+  & > * {
+    flex-shrink: 0;
+  }
+`;
+
+export const BoardLayout = styled.div`
+  background-color: #3179ba;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+`;
+
+export const BoardHeaderBar = styled.header`
+  align-items: center;
+  background-color: #0000003d;
+  color: #fff;
+  display: flex;
+  gap: 16px;
+  padding: 8px 20px;
+`;
+
+export const HeaderLink = styled.a`
+  border-radius: 3px;
+  color: #fff;
+  padding: 6px 10px;
+  text-decoration: none;
+  &:hover {
+    background-color: #ffffff33;
+  }
+`;
+
+export const BoardNameButton = styled.button`
+  background: none;
+  border: none;
+  border-radius: 3px;
+  color: #fff;
+  cursor: pointer;
+  padding: 2px 10px;
+  & h1 {
+    font-size: 1.15rem;
+    margin: 0;
+  }
+  &:hover {
+    background-color: #ffffff33;
+  }
+`;
+
+export const BoardNameInput = styled.input`
+  border: 2px solid #388bff;
+  border-radius: 3px;
+  font: inherit;
+  font-size: 1.15rem;
+  font-weight: bold;
+  padding: 2px 8px;
+`;
+
+export const BoardsPageContainer = styled.main`
+  background-color: #3179ba;
+  color: #fff;
+  min-height: 100%;
+  padding: 24px 32px;
+`;
+
+export const BoardTiles = styled.ul`
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  list-style: none;
+  margin: 0 0 24px;
+  padding: 0;
+  & > li {
+    position: relative;
+  }
+`;
+
+export const BoardTile = styled.a`
+  background-color: #ffffff2e;
+  border-radius: 6px;
+  color: #fff;
+  display: block;
+  font-weight: bold;
+  height: 96px;
+  padding: 12px 40px 12px 14px;
+  text-decoration: none;
+  &:hover {
+    background-color: #ffffff47;
+  }
+`;
+
+export const BoardTileDelete = styled.button`
+  background: none;
+  border: none;
+  border-radius: 3px;
+  color: #fff;
+  cursor: pointer;
+  font-size: 1.2rem;
+  line-height: 1;
+  padding: 4px 8px;
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  &:hover {
+    background-color: #ffffff33;
+  }
+`;
+
+export const NewBoardForm = styled.form`
+  display: flex;
+  gap: 8px;
+  max-width: 420px;
+  & > input {
+    flex: 1;
+  }
 `;
 
 export interface DragPreviewContainerProps {

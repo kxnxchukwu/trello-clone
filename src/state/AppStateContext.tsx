@@ -1,6 +1,6 @@
 import {
   Dispatch,
-  ReactElement,
+  ReactNode,
   createContext,
   useCallback,
   useContext,
@@ -12,7 +12,11 @@ import { Action, loadLists } from "./Actions";
 import { useImmerReducer } from "use-immer";
 import { AppStateReducer } from "./AppStateReducer";
 import { DragItem } from "../DragItem";
-import { loadBoard, saveBoard } from "../api/boardApi";
+import {
+  loadBoard,
+  renameBoard as renameBoardRequest,
+  saveBoard,
+} from "../api/boardApi";
 
 export const LABEL_COLORS = [
   "green",
@@ -53,34 +57,17 @@ export interface AppState {
   draggedItem: DragItem | null;
 }
 
-const appData: AppState = {
-  draggedItem: null,
-  lists: [
-    {
-      id: "0",
-      text: "To Do",
-      tasks: [{ id: "c0", text: "Generate app scaffold" }],
-    },
-    {
-      id: "1",
-      text: "In Progress",
-      tasks: [{ id: "c2", text: "Learn Typescript" }],
-    },
-    {
-      id: "2",
-      text: "Done",
-      tasks: [{ id: "c3", text: "Begin to use static typing" }],
-    },
-  ],
-};
+const initialState: AppState = { draggedItem: null, lists: [] };
 
-export type LoadStatus = "loading" | "ready" | "error";
+export type LoadStatus = "loading" | "ready" | "not-found" | "error";
 export type SaveStatus = "idle" | "saving" | "saved" | "error";
 
 /** How long to wait after the last change before saving. */
 const SAVE_DELAY_MS = 600;
 
 export interface AppStateContextProps {
+  boardId: string;
+  boardName: string;
   lists: List[];
   getTasksByListId(id: string): Task[];
   dispatch: Dispatch<Action>;
@@ -88,47 +75,58 @@ export interface AppStateContextProps {
   loadStatus: LoadStatus;
   saveStatus: SaveStatus;
   retryLoad(): void;
+  renameBoard(name: string): void;
 }
 
 const AppStateContext = createContext<AppStateContextProps>(
   {} as AppStateContextProps
 );
 
-export const AppStateProvider = ({ children }: { children: ReactElement }) => {
-  const [state, dispatch] = useImmerReducer(AppStateReducer, appData);
+interface AppStateProviderProps {
+  boardId: string;
+  children: ReactNode;
+}
+
+/**
+ * Holds one board's state, loading it from the server and saving changes.
+ * Give it a key of the board id, so switching boards starts afresh.
+ */
+export const AppStateProvider = ({ boardId, children }: AppStateProviderProps) => {
+  const [state, dispatch] = useImmerReducer(AppStateReducer, initialState);
   const { lists, draggedItem } = state;
+  const [boardName, setBoardName] = useState("");
   const [loadStatus, setLoadStatus] = useState<LoadStatus>("loading");
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
 
   // The lists as last loaded or saved, so unchanged boards aren't re-saved.
   const savedListsRef = useRef<List[] | null>(null);
-  // The lists waiting to be saved, so they can be flushed when the tab closes.
+  // The lists waiting to be saved, so they can be flushed on the way out.
   const pendingListsRef = useRef<List[] | null>(null);
 
   const load = useCallback(async () => {
     setLoadStatus("loading");
     try {
-      const board = await loadBoard();
-      if (board) {
-        dispatch(loadLists(board.lists));
-        savedListsRef.current = board.lists;
-      } else {
-        // Nothing saved yet: start from the sample board and save it.
-        savedListsRef.current = null;
+      const board = await loadBoard(boardId);
+      if (!board) {
+        setLoadStatus("not-found");
+        return;
       }
+      dispatch(loadLists(board.lists));
+      savedListsRef.current = board.lists;
+      setBoardName(board.name);
       setLoadStatus("ready");
     } catch (error) {
       console.error(error);
       setLoadStatus("error");
     }
-  }, [dispatch]);
+  }, [boardId, dispatch]);
 
   useEffect(() => {
     load();
   }, [load]);
 
   // Save shortly after the lists stop changing. Never save before the board
-  // has loaded, or the sample data would overwrite the saved board.
+  // has loaded, or the empty initial state would overwrite it.
   useEffect(() => {
     if (loadStatus !== "ready" || lists === savedListsRef.current) {
       return;
@@ -138,7 +136,7 @@ export const AppStateProvider = ({ children }: { children: ReactElement }) => {
       pendingListsRef.current = null;
       setSaveStatus("saving");
       try {
-        await saveBoard({ lists });
+        await saveBoard(boardId, lists);
         savedListsRef.current = lists;
         setSaveStatus("saved");
       } catch (error) {
@@ -147,19 +145,46 @@ export const AppStateProvider = ({ children }: { children: ReactElement }) => {
       }
     }, SAVE_DELAY_MS);
     return () => window.clearTimeout(timer);
-  }, [lists, loadStatus]);
+  }, [boardId, lists, loadStatus]);
 
-  // If the tab closes before a pending save runs, send it right away.
+  // If the tab closes, or the user leaves this board, before a pending save
+  // runs, send it right away.
   useEffect(() => {
     const flush = () => {
       if (pendingListsRef.current) {
-        saveBoard({ lists: pendingListsRef.current }, { keepalive: true });
+        saveBoard(boardId, pendingListsRef.current, { keepalive: true }).catch(
+          console.error
+        );
         pendingListsRef.current = null;
       }
     };
     window.addEventListener("pagehide", flush);
-    return () => window.removeEventListener("pagehide", flush);
-  }, []);
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      flush();
+    };
+  }, [boardId]);
+
+  const renameBoard = useCallback(
+    async (name: string) => {
+      const trimmed = name.trim();
+      if (!trimmed || trimmed === boardName) {
+        return;
+      }
+      const previous = boardName;
+      setBoardName(trimmed);
+      setSaveStatus("saving");
+      try {
+        await renameBoardRequest(boardId, trimmed);
+        setSaveStatus("saved");
+      } catch (error) {
+        console.error(error);
+        setBoardName(previous);
+        setSaveStatus("error");
+      }
+    },
+    [boardId, boardName]
+  );
 
   const getTasksByListId = (id: string) => {
     return lists.find((list) => list.id === id)?.tasks ?? [];
@@ -168,6 +193,8 @@ export const AppStateProvider = ({ children }: { children: ReactElement }) => {
   return (
     <AppStateContext.Provider
       value={{
+        boardId,
+        boardName,
         lists,
         getTasksByListId,
         dispatch,
@@ -175,6 +202,7 @@ export const AppStateProvider = ({ children }: { children: ReactElement }) => {
         loadStatus,
         saveStatus,
         retryLoad: load,
+        renameBoard,
       }}
     >
       {children}
