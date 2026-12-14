@@ -66,9 +66,8 @@ export const Column = ({
       />
       {tasks.map((task) => (
         <Card
-          cardText={task.text}
+          task={task}
           key={task.id}
-          id={task.id}
           columnId={id}
           isPreview={isPreview}
           onOpen={onOpenTask}

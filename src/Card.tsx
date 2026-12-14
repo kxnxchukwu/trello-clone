@@ -1,5 +1,6 @@
 import { useRef } from "react";
-import { useAppState } from "./state/AppStateContext";
+import { Task, useAppState } from "./state/AppStateContext";
+import { CardFace } from "./CardFace";
 import { CardContainer } from "./styles";
 import { isHidden } from "./utils/isHidden";
 import { useItemDrag } from "./utils/useItemDrag";
@@ -8,20 +9,19 @@ import { useThrottledCallback } from "./utils/useThrottledCallback";
 import { setDraggedItem, moveTask } from "./state/Actions";
 
 export interface CardProps {
-  cardText: string;
-  id: string;
+  task: Task;
   columnId: string;
   isPreview?: boolean;
   onOpen?(taskId: string): void;
 }
 
 export const Card = ({
-  cardText,
-  id,
+  task,
   columnId,
   isPreview,
   onOpen,
 }: CardProps) => {
+  const { id, text: cardText } = task;
   const { draggedItem, dispatch } = useAppState();
   const ref = useRef<HTMLDivElement>(null);
 
@@ -60,7 +60,7 @@ export const Card = ({
         }
       }}
     >
-      {cardText}
+      <CardFace task={task} />
     </CardContainer>
   );
 };

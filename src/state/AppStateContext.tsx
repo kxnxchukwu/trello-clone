@@ -14,9 +14,32 @@ import { AppStateReducer } from "./AppStateReducer";
 import { DragItem } from "../DragItem";
 import { loadBoard, saveBoard } from "../api/boardApi";
 
-export interface Task {
+export const LABEL_COLORS = [
+  "green",
+  "yellow",
+  "orange",
+  "red",
+  "purple",
+  "blue",
+] as const;
+
+export type LabelColor = (typeof LABEL_COLORS)[number];
+
+export interface ChecklistItem {
   id: string;
   text: string;
+  done: boolean;
+}
+
+export interface Task {
+  id: string;
+  /** The card's title. */
+  text: string;
+  description?: string;
+  /** A calendar date, YYYY-MM-DD. */
+  dueDate?: string;
+  labels?: LabelColor[];
+  checklist?: ChecklistItem[];
 }
 
 export interface List {

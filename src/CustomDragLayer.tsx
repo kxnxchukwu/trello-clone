@@ -5,7 +5,7 @@ import { Column } from "./Column";
 import { Card } from "./Card";
 
 export const CustomDragLayer = () => {
-  const { draggedItem } = useAppState();
+  const { draggedItem, lists } = useAppState();
   const { currentOffset } = useDragLayer((monitor) => ({
     currentOffset: monitor.getSourceClientOffset(),
   }));
@@ -23,8 +23,14 @@ export const CustomDragLayer = () => {
           <Card
             columnId={draggedItem.columnId}
             isPreview
-            id={draggedItem.id}
-            cardText={draggedItem.text}
+            task={
+              lists
+                .flatMap((list) => list.tasks)
+                .find((task) => task.id === draggedItem.id) ?? {
+                id: draggedItem.id,
+                text: draggedItem.text,
+              }
+            }
           />
         )}
       </DragPreviewWrapper>

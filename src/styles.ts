@@ -240,3 +240,148 @@ export const DangerButton = styled.button`
     background-color: #ae2e24;
   }
 `;
+
+export const DialogSection = styled.section`
+  margin-top: 16px;
+`;
+
+export const SectionTitle = styled.h3`
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  margin: 0 0 8px;
+  text-transform: uppercase;
+  color: #44546f;
+`;
+
+export const LabelToggles = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+`;
+
+export const LabelToggle = styled.button<{ $color: string }>`
+  background-color: ${(props) => props.$color};
+  border: 2px solid transparent;
+  border-radius: 4px;
+  color: #172b4d;
+  cursor: pointer;
+  font-weight: bold;
+  height: 32px;
+  width: 48px;
+  &[aria-pressed="true"] {
+    border-color: #172b4d;
+  }
+`;
+
+export const TextInput = styled.input`
+  border: 2px solid #dcdfe4;
+  border-radius: 3px;
+  font: inherit;
+  padding: 4px 8px;
+  &:focus {
+    border-color: #388bff;
+    outline: none;
+  }
+`;
+
+export const DueDateRow = styled.div`
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+`;
+
+export const DescriptionInput = styled.textarea`
+  border: 2px solid #dcdfe4;
+  border-radius: 3px;
+  font: inherit;
+  min-height: 96px;
+  padding: 8px;
+  resize: vertical;
+  width: 100%;
+  &:focus {
+    border-color: #388bff;
+    outline: none;
+  }
+`;
+
+export const ChecklistProgress = styled.span`
+  color: #626f86;
+  font-weight: normal;
+  text-transform: none;
+`;
+
+export const ChecklistItemRow = styled.div<{ $done: boolean }>`
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0;
+  & > span {
+    flex: 1;
+    color: ${(props) => (props.$done ? "#626f86" : "inherit")};
+    text-decoration: ${(props) => (props.$done ? "line-through" : "none")};
+  }
+`;
+
+export const ChecklistAddRow = styled.div`
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+  & > input {
+    flex: 1;
+  }
+`;
+
+export const SecondaryButton = styled.button`
+  background-color: #091e420f;
+  border: none;
+  border-radius: 3px;
+  color: #172b4d;
+  cursor: pointer;
+  padding: 6px 12px;
+  &:hover {
+    background-color: #091e4224;
+  }
+`;
+
+export const CardLabels = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 4px;
+`;
+
+export const CardLabel = styled.span<{ $color: string }>`
+  background-color: ${(props) => props.$color};
+  border-radius: 4px;
+  display: block;
+  height: 8px;
+  width: 40px;
+`;
+
+export const CardBadges = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+  color: #44546f;
+  font-size: 0.8rem;
+`;
+
+const dueBadgeColors = {
+  overdue: { background: "#c9372c", color: "#fff" },
+  "due-soon": { background: "#f5cd47", color: "#172b4d" },
+  upcoming: { background: "transparent", color: "#44546f" },
+  done: { background: "#1f845a", color: "#fff" },
+};
+
+export const Badge = styled.span<{ $tone?: keyof typeof dueBadgeColors }>`
+  border-radius: 3px;
+  padding: 0 4px;
+  background-color: ${(props) => dueBadgeColors[props.$tone ?? "upcoming"].background};
+  color: ${(props) => dueBadgeColors[props.$tone ?? "upcoming"].color};
+`;
