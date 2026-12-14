@@ -25,6 +25,7 @@ export const BoardLayout = styled.div`
 
 export const BoardHeaderBar = styled.header`
   align-items: center;
+  flex-wrap: wrap;
   background-color: #0000003d;
   color: #fff;
   display: flex;
@@ -500,4 +501,61 @@ export const Badge = styled.span<{ $tone?: keyof typeof dueBadgeColors }>`
   padding: 0 4px;
   background-color: ${(props) => dueBadgeColors[props.$tone ?? "upcoming"].background};
   color: ${(props) => dueBadgeColors[props.$tone ?? "upcoming"].color};
+`;
+
+export const FilterBarContainer = styled.div`
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-left: auto;
+  & > [role="group"] {
+    display: flex;
+    gap: 4px;
+  }
+`;
+
+export const SearchInput = styled.input`
+  border: none;
+  border-radius: 3px;
+  font: inherit;
+  padding: 5px 10px;
+  width: 200px;
+`;
+
+export const FilterLabelToggle = styled.button<{ $color: string }>`
+  background-color: ${(props) => props.$color};
+  border: 2px solid transparent;
+  border-radius: 3px;
+  cursor: pointer;
+  height: 22px;
+  opacity: 0.55;
+  width: 26px;
+  &[aria-pressed="true"] {
+    border-color: #fff;
+    opacity: 1;
+  }
+`;
+
+export const FilterSelect = styled.select`
+  border: none;
+  border-radius: 3px;
+  font: inherit;
+  padding: 5px 6px;
+`;
+
+export const FilterSummary = styled.span`
+  font-size: 0.9rem;
+`;
+
+export const HeaderButton = styled.button`
+  background-color: #ffffff33;
+  border: none;
+  border-radius: 3px;
+  color: #fff;
+  cursor: pointer;
+  padding: 5px 10px;
+  &:hover {
+    background-color: #ffffff52;
+  }
 `;

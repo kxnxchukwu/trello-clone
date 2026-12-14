@@ -1,6 +1,7 @@
 import { KeyboardEvent, useState } from "react";
 import { Link } from "react-router";
 import { useAppState } from "./state/AppStateContext";
+import { FilterBar } from "./FilterBar";
 import {
   BoardHeaderBar,
   BoardNameButton,
@@ -52,6 +53,7 @@ export const BoardHeader = () => {
           <h1>{boardName}</h1>
         </BoardNameButton>
       )}
+      <FilterBar />
     </BoardHeaderBar>
   );
 };

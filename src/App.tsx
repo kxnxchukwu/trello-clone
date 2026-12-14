@@ -2,13 +2,16 @@ import { BrowserRouter, Navigate, Route, Routes, useParams } from "react-router"
 import { BoardPage } from "./BoardPage";
 import { BoardsPage } from "./BoardsPage";
 import { AppStateProvider } from "./state/AppStateContext";
+import { BoardFiltersProvider } from "./utils/useBoardFilters";
 
 const BoardRoute = () => {
   const { boardId = "" } = useParams();
   return (
     // The key resets all board state when moving to another board.
     <AppStateProvider key={boardId} boardId={boardId}>
-      <BoardPage />
+      <BoardFiltersProvider>
+        <BoardPage />
+      </BoardFiltersProvider>
     </AppStateProvider>
   );
 };

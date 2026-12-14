@@ -9,6 +9,7 @@ import { useItemDrag } from "./utils/useItemDrag";
 import { useDrop } from "react-dnd";
 import { useThrottledCallback } from "./utils/useThrottledCallback";
 import { isHidden } from "./utils/isHidden";
+import { useBoardFilters } from "./utils/useBoardFilters";
 
 export interface ColumnProps {
   columnTitle: string;
@@ -25,7 +26,9 @@ export const Column = ({
 }: ColumnProps) => {
   const ref = useRef<HTMLDivElement>(null);
   const { draggedItem, getTasksByListId, dispatch } = useAppState();
+  const { isVisible } = useBoardFilters();
   const tasks = getTasksByListId(id);
+  const visibleTasks = tasks.filter(isVisible);
   const { drag } = useItemDrag({ type: "COLUMN", id, text: columnTitle });
   const hover = useThrottledCallback(200, () => {
     if (!draggedItem) {
@@ -40,7 +43,8 @@ export const Column = ({
       if (draggedItem.columnId === id) {
         return;
       }
-      if (tasks.length) {
+      // Lists showing cards take drops on those cards instead.
+      if (visibleTasks.length) {
         return;
       }
       dispatch(moveTask(draggedItem.id, null, draggedItem.columnId, id));
@@ -64,7 +68,7 @@ export const Column = ({
         taskCount={tasks.length}
         isPreview={isPreview}
       />
-      {tasks.map((task) => (
+      {visibleTasks.map((task) => (
         <Card
           task={task}
           key={task.id}
