@@ -1,12 +1,14 @@
 import { nanoid } from "nanoid";
-import { AppState, List } from "./AppStateContext";
+import { AppState } from "./AppStateContext";
 import { Action } from "./Actions";
-import { findItemIndexById, moveItem } from "../utils/arrayUtils";
+import { findItemIndexById } from "../utils/arrayUtils";
 
-export const AppStateReducer = (
-  draft: AppState,
-  action: Action
-): AppState | void => {
+/**
+ * Applies an action to an Immer draft of the state. Actions that refer to a
+ * list or task that no longer exists are ignored rather than corrupting the
+ * board, which can happen when a throttled drag event arrives late.
+ */
+export const AppStateReducer = (draft: AppState, action: Action): void => {
   switch (action.type) {
     case "LOAD_LISTS": {
       draft.lists = action.payload;
@@ -22,43 +24,43 @@ export const AppStateReducer = (
     }
     case "ADD_TASK": {
       const { listId, text } = action.payload;
-      const targetListIndex = findItemIndexById(draft.lists, listId);
-
-      draft.lists[targetListIndex].tasks.push({
-        id: nanoid(),
-        text,
-      });
+      const list = draft.lists.find((item) => item.id === listId);
+      list?.tasks.push({ id: nanoid(), text });
       break;
     }
     case "MOVE_LIST": {
       const { draggedId, hoverId } = action.payload;
       const dragIndex = findItemIndexById(draft.lists, draggedId);
       const hoverIndex = findItemIndexById(draft.lists, hoverId);
-      draft.lists = moveItem(draft.lists, dragIndex, hoverIndex) as List[];
+      if (dragIndex === -1 || hoverIndex === -1) {
+        break;
+      }
+      const [list] = draft.lists.splice(dragIndex, 1);
+      draft.lists.splice(hoverIndex, 0, list);
       break;
     }
     case "MOVE_TASK": {
       const { draggedItemId, hoveredItemId, sourceColumnId, targetColumnId } =
         action.payload;
-      const sourceListIndex = findItemIndexById(draft.lists, sourceColumnId);
-      const targetListIndex = findItemIndexById(draft.lists, targetColumnId);
-
-      const dragIndex = findItemIndexById(
-        draft.lists[sourceListIndex].tasks,
-        draggedItemId
-      );
+      const sourceList = draft.lists.find((list) => list.id === sourceColumnId);
+      const targetList = draft.lists.find((list) => list.id === targetColumnId);
+      if (!sourceList || !targetList) {
+        break;
+      }
+      const dragIndex = findItemIndexById(sourceList.tasks, draggedItemId);
+      if (dragIndex === -1) {
+        break;
+      }
+      // The dragged task takes the hovered task's place; over an empty
+      // list it goes to the top.
       const hoverIndex = hoveredItemId
-        ? findItemIndexById(draft.lists[targetListIndex].tasks, hoveredItemId)
+        ? findItemIndexById(targetList.tasks, hoveredItemId)
         : 0;
-
-      const item = draft.lists[sourceListIndex].tasks[dragIndex];
-
-      // Remove the task from the source list
-      draft.lists[sourceListIndex].tasks.splice(dragIndex, 1);
-
-      // Add the task to the target list
-      draft.lists[targetListIndex].tasks.splice(hoverIndex, 0, item);
-
+      if (hoverIndex === -1) {
+        break;
+      }
+      const [task] = sourceList.tasks.splice(dragIndex, 1);
+      targetList.tasks.splice(hoverIndex, 0, task);
       break;
     }
     case "SET_DRAGGED_ITEM": {
@@ -66,7 +68,8 @@ export const AppStateReducer = (
       break;
     }
     default: {
-      throw new Error("Should never get here");
+      // Unknown actions leave the state unchanged.
+      break;
     }
   }
 };

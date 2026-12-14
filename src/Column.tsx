@@ -5,8 +5,8 @@ import { addTask, moveList, moveTask, setDraggedItem } from "./state/Actions";
 import { useAppState } from "./state/AppStateContext";
 import { ColumnContainer, ColumnTitle } from "./styles";
 import { useItemDrag } from "./utils/useItemDrag";
-import { throttle } from "throttle-debounce-ts";
 import { useDrop } from "react-dnd";
+import { useThrottledCallback } from "./utils/useThrottledCallback";
 import { isHidden } from "./utils/isHidden";
 
 export interface ColumnProps {
@@ -20,30 +20,28 @@ export const Column = ({ columnTitle, id, isPreview }: ColumnProps) => {
   const { draggedItem, getTasksByListId, dispatch } = useAppState();
   const tasks = getTasksByListId(id);
   const { drag } = useItemDrag({ type: "COLUMN", id, text: columnTitle });
-  const [, drop] = useDrop({
-    accept: ["COLUMN", "CARD"],
-    hover: throttle(200, () => {
-      if (!draggedItem) {
+  const hover = useThrottledCallback(200, () => {
+    if (!draggedItem) {
+      return;
+    }
+    if (draggedItem.type === "COLUMN") {
+      if (draggedItem.id === id) {
         return;
       }
-      if (draggedItem.type === "COLUMN") {
-        if (draggedItem.id === id) {
-          return;
-        }
-
-        dispatch(moveList(draggedItem.id, id));
-      } else {
-        if (draggedItem.columnId === id) {
-          return;
-        }
-        if (tasks.length) {
-          return;
-        }
-        dispatch(moveTask(draggedItem.id, null, draggedItem.columnId, id));
-        dispatch(setDraggedItem({ ...draggedItem, columnId: id }));
+      dispatch(moveList(draggedItem.id, id));
+    } else {
+      if (draggedItem.columnId === id) {
+        return;
       }
-    }),
+      if (tasks.length) {
+        return;
+      }
+      dispatch(moveTask(draggedItem.id, null, draggedItem.columnId, id));
+      dispatch(setDraggedItem({ ...draggedItem, columnId: id }));
+    }
   });
+
+  const [, drop] = useDrop({ accept: ["COLUMN", "CARD"], hover });
 
   drag(drop(ref));
 

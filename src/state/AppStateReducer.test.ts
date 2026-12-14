@@ -83,3 +83,20 @@ describe("AppStateReducer", () => {
     expect(reduce(makeState(), setDraggedItem(item)).draggedItem).toEqual(item);
   });
 });
+
+describe("AppStateReducer with missing items", () => {
+  it("ignores unknown actions instead of throwing", () => {
+    const state = makeState();
+    const next = reduce(state, { type: "NOPE" } as unknown as Action);
+    expect(next).toEqual(state);
+  });
+
+  it("ignores moves that refer to missing tasks or lists", () => {
+    const state = makeState();
+    expect(reduce(state, moveTask("zzz", "a", "todo", "todo"))).toEqual(state);
+    expect(reduce(state, moveTask("a", "zzz", "todo", "done"))).toEqual(state);
+    expect(reduce(state, moveTask("a", null, "todo", "gone"))).toEqual(state);
+    expect(reduce(state, moveList("gone", "todo"))).toEqual(state);
+    expect(reduce(state, addTask("x", "gone"))).toEqual(state);
+  });
+});

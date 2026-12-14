@@ -4,7 +4,7 @@ import { CardContainer } from "./styles";
 import { isHidden } from "./utils/isHidden";
 import { useItemDrag } from "./utils/useItemDrag";
 import { useDrop } from "react-dnd";
-import { throttle } from "throttle-debounce-ts";
+import { useThrottledCallback } from "./utils/useThrottledCallback";
 import { setDraggedItem, moveTask } from "./state/Actions";
 
 export interface CardProps {
@@ -25,23 +25,15 @@ export const Card = ({ cardText, id, columnId, isPreview }: CardProps) => {
     columnId,
   });
 
-  const [, drop] = useDrop({
-    accept: "CARD",
-    hover: throttle(200, () => {
-      if (!draggedItem) {
-        return;
-      }
-      if (draggedItem.type !== "CARD") {
-        return;
-      }
-      if (draggedItem.id === id) {
-        return;
-      }
-
-      dispatch(moveTask(draggedItem.id, id, draggedItem.columnId, columnId));
-      dispatch(setDraggedItem({ ...draggedItem, columnId }));
-    }),
+  const hover = useThrottledCallback(200, () => {
+    if (!draggedItem || draggedItem.type !== "CARD" || draggedItem.id === id) {
+      return;
+    }
+    dispatch(moveTask(draggedItem.id, id, draggedItem.columnId, columnId));
+    dispatch(setDraggedItem({ ...draggedItem, columnId }));
   });
+
+  const [, drop] = useDrop({ accept: "CARD", hover });
 
   drag(drop(ref));
 
