@@ -155,6 +155,10 @@ export const CardContainer = styled(DragPreviewContainer)`
   max-width: 300px;
   border-radius: 3px;
   box-shadow: #091e4240 0px 1px 0px 0px;
+  &:focus-visible {
+    outline: 2px solid #388bff;
+    outline-offset: 2px;
+  }
 `;
 
 export interface AddItemButtonProps {

@@ -79,6 +79,7 @@ export const Column = ({
       ))}
       <AddNewItem
         toggleButtonText="+ Add Another Item"
+        inputLabel="New card title"
         onAdd={(text) => dispatch(addTask(text, id))}
         $dark
       />

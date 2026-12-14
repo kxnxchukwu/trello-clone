@@ -5,11 +5,13 @@ import { NewItemForm } from "./NewitemForm";
 export interface AddNewItemProps extends AddItemButtonProps {
   onAdd(text: string): void;
   toggleButtonText: string;
+  inputLabel: string;
 }
 
 export const AddNewItem = ({
   onAdd,
   toggleButtonText,
+  inputLabel,
   $dark,
 }: AddNewItemProps) => {
   const [showForm, setShowForm] = useState(false);
@@ -18,6 +20,7 @@ export const AddNewItem = ({
     // render the form component
     return (
       <NewItemForm
+        inputLabel={inputLabel}
         onAdd={(text) => {
           onAdd(text);
           setShowForm(false);

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { BoardHeader } from "./BoardHeader";
+import { AnnouncerProvider, VisuallyHidden } from "./utils/announcer";
 import { AddNewItem } from "./AddNewItem";
 import { CardDialog } from "./CardDialog";
 import { Column } from "./Column";
@@ -69,36 +70,48 @@ export const BoardPage = () => {
   }
 
   return (
-    <BoardLayout>
-      <BoardHeader />
-      <AppContainer>
-        <CustomDragLayer />
-        {lists.map((list) => (
-          <Column
-            key={list.id}
-            id={list.id}
-            columnTitle={list.text}
-            onOpenTask={setOpenTaskId}
+    <AnnouncerProvider>
+      <BoardLayout>
+        <VisuallyHidden id="card-instructions">
+          Press Enter to open. Press Alt with the up or down arrow to move the
+          card within its list, or Alt with left or right to move it to another
+          list.
+        </VisuallyHidden>
+        <VisuallyHidden id="list-instructions">
+          Press Enter to rename. Press Alt with the left or right arrow to move
+          the list.
+        </VisuallyHidden>
+        <BoardHeader />
+        <AppContainer>
+          <CustomDragLayer />
+          {lists.map((list) => (
+            <Column
+              key={list.id}
+              id={list.id}
+              columnTitle={list.text}
+              onOpenTask={setOpenTaskId}
+            />
+          ))}
+          <AddNewItem
+            toggleButtonText="+ Add Another List"
+            inputLabel="New list name"
+            onAdd={(text) => dispatch(addList(text))}
           />
-        ))}
-        <AddNewItem
-          toggleButtonText="+ Add Another List"
-          onAdd={(text) => dispatch(addList(text))}
-        />
-        {openTask && openList && (
-          <CardDialog
-            key={openTask.id}
-            task={openTask}
-            listName={openList.text}
-            onClose={() => setOpenTaskId(null)}
-          />
-        )}
-        {saveStatus !== "idle" && (
-          <SaveStatusBadge role="status" $isError={saveStatus === "error"}>
-            {saveStatusText[saveStatus]}
-          </SaveStatusBadge>
-        )}
-      </AppContainer>
-    </BoardLayout>
+          {openTask && openList && (
+            <CardDialog
+              key={openTask.id}
+              task={openTask}
+              listName={openList.text}
+              onClose={() => setOpenTaskId(null)}
+            />
+          )}
+          {saveStatus !== "idle" && (
+            <SaveStatusBadge role="status" $isError={saveStatus === "error"}>
+              {saveStatusText[saveStatus]}
+            </SaveStatusBadge>
+          )}
+        </AppContainer>
+      </BoardLayout>
+    </AnnouncerProvider>
   );
 };

@@ -4,9 +4,10 @@ import { useFocus } from "./utils/useFocus";
 
 export interface NewItemFormProps {
   onAdd(text: string): void;
+  inputLabel: string;
 }
 
-export const NewItemForm = ({ onAdd }: NewItemFormProps) => {
+export const NewItemForm = ({ onAdd, inputLabel }: NewItemFormProps) => {
   const [text, setText] = useState("");
   const inputRef = useFocus();
 
@@ -20,6 +21,7 @@ export const NewItemForm = ({ onAdd }: NewItemFormProps) => {
     <NewItemFormContainer>
       <NewItemInput
         ref={inputRef}
+        aria-label={inputLabel}
         value={text}
         onChange={(event) => setText(event.target.value)}
         onKeyDown={handleAddText}

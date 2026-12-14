@@ -1,6 +1,8 @@
 import { KeyboardEvent, useState } from "react";
 import { deleteList, renameList } from "./state/Actions";
 import { useAppState } from "./state/AppStateContext";
+import { useAnnounce } from "./utils/announcer";
+import { handleListMoveKey } from "./utils/keyboardMoves";
 import {
   ColumnHeaderContainer,
   ColumnTitleButton,
@@ -21,7 +23,8 @@ export const ColumnHeader = ({
   taskCount,
   isPreview,
 }: ColumnHeaderProps) => {
-  const { dispatch } = useAppState();
+  const { dispatch, lists } = useAppState();
+  const announce = useAnnounce();
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState(title);
 
@@ -67,7 +70,13 @@ export const ColumnHeader = ({
       ) : (
         <ColumnTitleButton
           title="Rename list"
+          aria-describedby={isPreview ? undefined : "list-instructions"}
+          data-list-id={isPreview ? undefined : id}
+          tabIndex={isPreview ? -1 : undefined}
           onClick={isPreview ? undefined : startEditing}
+          onKeyDown={(event) =>
+            handleListMoveKey(event, { listId: id, lists, dispatch, announce })
+          }
         >
           {title}
         </ColumnTitleButton>
